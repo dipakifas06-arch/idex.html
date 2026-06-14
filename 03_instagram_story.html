@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=608">
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=Nunito:wght@300;400;600;700;900&family=Dancing+Script:wght@700&display=swap');
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    width: 608px;
+    height: 1080px;
+    overflow: hidden;
+    background: #0f0600;
+    font-family: 'Nunito', sans-serif;
+  }
+
+  .canvas {
+    width: 608px;
+    height: 1080px;
+    position: relative;
+    overflow: hidden;
+    background: linear-gradient(180deg, #0f0600 0%, #1e0c00 35%, #2d1400 60%, #1a0a00 100%);
+  }
+
+  /* Background atmosphere */
+  .atm1 { position: absolute; width: 400px; height: 400px; background: radial-gradient(circle, rgba(193,127,59,0.35) 0%, transparent 70%); top: -100px; left: -100px; }
+  .atm2 { position: absolute; width: 350px; height: 350px; background: radial-gradient(circle, rgba(240,180,41,0.15) 0%, transparent 70%); bottom: 100px; right: -80px; }
+  .atm3 { position: absolute; width: 300px; height: 300px; background: radial-gradient(circle, rgba(100,40,0,0.4) 0%, transparent 70%); top: 400px; left: 50%; transform: translateX(-50%); }
+
+  /* Gold thin border */
+  .border { position: absolute; inset: 16px; border: 1px solid rgba(201,169,110,0.4); border-radius: 8px; pointer-events: none; }
+
+  /* TOP HEADER */
+  .top-header {
+    position: absolute;
+    top: 50px;
+    left: 0; right: 0;
+    text-align: center;
+    padding: 0 40px;
+  }
+
+  .brew-tiful {
+    font-family: 'Dancing Script', cursive;
+    font-size: 28px;
+    color: #c9a96e;
+    margin-bottom: 10px;
+    letter-spacing: 1px;
+  }
+
+  .brand-name {
+    font-family: 'Playfair Display', serif;
+    font-size: 64px;
+    font-weight: 900;
+    color: white;
+    line-height: 0.9;
+    letter-spacing: -1px;
+    margin-bottom: 4px;
+  }
+  .brand-name .gold { color: #f0b429; }
+
+  .brand-cafe {
+    font-family: 'Dancing Script', cursive;
+    font-size: 42px;
+    color: #c9a96e;
+    margin-bottom: 12px;
+  }
+
+  .go-banner {
+    background: linear-gradient(90deg, transparent, rgba(240,180,41,0.15), rgba(240,180,41,0.25), rgba(240,180,41,0.15), transparent);
+    border-top: 1px solid rgba(240,180,41,0.4);
+    border-bottom: 1px solid rgba(240,180,41,0.4);
+    padding: 8px 0;
+    margin: 0 -40px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 4px;
+    color: #f0b429;
+    text-transform: uppercase;
+  }
+
+  /* Date section */
+  .date-section {
+    position: absolute;
+    top: 310px;
+    left: 0; right: 0;
+    text-align: center;
+    padding: 0 50px;
+  }
+
+  .date-circle {
+    width: 160px;
+    height: 160px;
+    border-radius: 50%;
+    background: rgba(240,180,41,0.1);
+    border: 2px solid rgba(240,180,41,0.5);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 24px;
+    position: relative;
+  }
+  .date-circle::before {
+    content: '';
+    position: absolute;
+    inset: 6px;
+    border-radius: 50%;
+    border: 1px solid rgba(240,180,41,0.2);
+  }
+
+  .date-day { font-size: 48px; font-weight: 900; color: #f0b429; font-family: 'Playfair Display', serif; line-height: 1; }
+  .date-month { font-size: 13px; font-weight: 700; letter-spacing: 2px; color: #c9a96e; text-transform: uppercase; }
+  .date-year { font-size: 10px; color: rgba(201,169,110,0.6); letter-spacing: 3px; }
+
+  .time-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(201,169,110,0.3);
+    padding: 10px 24px;
+    border-radius: 50px;
+    font-size: 14px;
+    color: rgba(255,255,255,0.8);
+    margin-bottom: 6px;
+  }
+  .time-badge .time-icon { font-size: 18px; }
+  .time-badge strong { color: #f0b429; }
+
+  /* Events list */
+  .events-section {
+    position: absolute;
+    top: 540px;
+    left: 0; right: 0;
+    padding: 0 50px;
+  }
+
+  .events-title {
+    text-align: center;
+    font-size: 10px;
+    letter-spacing: 4px;
+    color: #c9a96e;
+    text-transform: uppercase;
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    justify-content: center;
+  }
+  .events-title span { width: 30px; height: 1px; background: rgba(201,169,110,0.5); }
+
+  .event-item {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 14px 18px;
+    margin-bottom: 10px;
+    background: rgba(255,255,255,0.03);
+    border: 1px solid rgba(201,169,110,0.2);
+    border-radius: 12px;
+    border-left: 3px solid #c9a96e;
+  }
+  .event-icon { font-size: 26px; flex-shrink: 0; }
+  .event-text { }
+  .event-name { font-size: 15px; font-weight: 700; color: white; }
+  .event-desc { font-size: 11px; color: rgba(255,255,255,0.45); margin-top: 2px; }
+
+  /* Bottom info */
+  .bottom-section {
+    position: absolute;
+    bottom: 40px;
+    left: 0; right: 0;
+    padding: 0 50px;
+    text-align: center;
+  }
+
+  .address-box {
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(201,169,110,0.25);
+    border-radius: 10px;
+    padding: 16px 20px;
+    margin-bottom: 14px;
+  }
+  .address-line { font-size: 11px; color: rgba(255,255,255,0.55); line-height: 1.8; }
+  .address-line strong { color: #c9a96e; }
+
+  .social-line { font-size: 12px; color: rgba(201,169,110,0.7); letter-spacing: 1px; }
+  .social-line strong { color: #c9a96e; }
+
+  .tagline-final {
+    font-family: 'Playfair Display', serif;
+    font-style: italic;
+    font-size: 14px;
+    color: rgba(255,255,255,0.4);
+    margin-top: 10px;
+    letter-spacing: 0.5px;
+  }
+</style>
+</head>
+<body>
+<div class="canvas">
+  <div class="atm1"></div>
+  <div class="atm2"></div>
+  <div class="atm3"></div>
+  <div class="border"></div>
+
+  <!-- Top Header -->
+  <div class="top-header">
+    <div class="brew-tiful">Something Brew-tiful is Coming ✨</div>
+    <div class="brand-name">DUCK <span class="gold">IN</span></div>
+    <div class="brand-cafe">☕ Café 🦆</div>
+    <div class="go-banner">✦ &nbsp; Grand Opening Celebration &nbsp; ✦</div>
+  </div>
+
+  <!-- Date Section -->
+  <div class="date-section">
+    <div class="date-circle">
+      <div class="date-day">15</div>
+      <div class="date-month">June 2026</div>
+      <div class="date-year">Sunday</div>
+    </div>
+    <div class="time-badge">
+      <span class="time-icon">🕙</span>
+      <span>Starts at <strong>10:00 AM</strong> Onwards</span>
+    </div>
+  </div>
+
+  <!-- Events -->
+  <div class="events-section">
+    <div class="events-title"><span></span>Event Highlights<span></span></div>
+
+    <div class="event-item">
+      <span class="event-icon">✨</span>
+      <div class="event-text">
+        <div class="event-name">Ribbon Cutting Ceremony</div>
+        <div class="event-desc">Official grand opening inauguration</div>
+      </div>
+    </div>
+
+    <div class="event-item">
+      <span class="event-icon">🎵</span>
+      <div class="event-text">
+        <div class="event-name">Live Acoustic Music</div>
+        <div class="event-desc">Soulful tunes to set the perfect café vibe</div>
+      </div>
+    </div>
+
+    <div class="event-item">
+      <span class="event-icon">📸</span>
+      <div class="event-text">
+        <div class="event-name">Instagram Photo Corner</div>
+        <div class="event-desc">Snap & share your perfect café moments</div>
+      </div>
+    </div>
+
+    <div class="event-item">
+      <span class="event-icon">🎁</span>
+      <div class="event-text">
+        <div class="event-name">Giveaways & Lucky Draw</div>
+        <div class="event-desc">Exciting prizes for our guests!</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bottom -->
+  <div class="bottom-section">
+    <div class="address-box">
+      <div class="address-line">
+        📍 <strong>Riverside Plaza, FC Road, Shivajinagar, Pune – 411005</strong><br>
+        📞 +91 98765 43210 &nbsp;•&nbsp; 📶 Free Wi-Fi & Cozy Seating
+      </div>
+    </div>
+    <div class="social-line">📸 <strong>@duckincafe</strong> &nbsp;•&nbsp; 🌐 www.duckincafe.com</div>
+    <div class="tagline-final">"Where Every Cup Tells a Story"</div>
+  </div>
+</div>
+</body>
+</html>

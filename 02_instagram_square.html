@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=1080">
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=Nunito:wght@300;400;600;700;900&family=Dancing+Script:wght@700&display=swap');
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    width: 1080px;
+    height: 1080px;
+    overflow: hidden;
+  }
+
+  .canvas {
+    width: 1080px;
+    height: 1080px;
+    position: relative;
+    background: #0f0600;
+    overflow: hidden;
+    font-family: 'Nunito', sans-serif;
+  }
+
+  /* Rich background texture */
+  .bg-texture {
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 80% 60% at 50% 0%, rgba(140, 75, 10, 0.5) 0%, transparent 60%),
+      radial-gradient(ellipse 60% 40% at 90% 80%, rgba(193, 127, 59, 0.2) 0%, transparent 50%),
+      radial-gradient(ellipse 40% 30% at 10% 70%, rgba(100, 50, 0, 0.3) 0%, transparent 50%);
+  }
+
+  /* Pattern overlay */
+  .pattern {
+    position: absolute;
+    inset: 0;
+    opacity: 0.03;
+    background-image: repeating-linear-gradient(
+      45deg,
+      #c9a96e 0px,
+      #c9a96e 1px,
+      transparent 0px,
+      transparent 50%
+    );
+    background-size: 20px 20px;
+  }
+
+  /* Gold border */
+  .gold-border {
+    position: absolute;
+    inset: 24px;
+    border: 2px solid rgba(201, 169, 110, 0.5);
+    border-radius: 6px;
+  }
+  .gold-border::after {
+    content: '';
+    position: absolute;
+    inset: 8px;
+    border: 1px solid rgba(201, 169, 110, 0.2);
+    border-radius: 4px;
+  }
+
+  /* Top section */
+  .top-section {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 360px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding-top: 50px;
+  }
+
+  .top-label {
+    font-size: 12px;
+    letter-spacing: 5px;
+    color: #c9a96e;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .top-label span { width: 30px; height: 1px; background: #c9a96e; display: inline-block; }
+
+  .main-headline {
+    font-family: 'Playfair Display', serif;
+    font-size: 80px;
+    font-weight: 900;
+    color: white;
+    letter-spacing: -2px;
+    line-height: 0.9;
+    text-align: center;
+    margin-bottom: 6px;
+  }
+  .main-headline .highlight { color: #f0b429; }
+
+  .sub-brand {
+    font-family: 'Dancing Script', cursive;
+    font-size: 48px;
+    color: #c9a96e;
+    margin-bottom: 16px;
+  }
+
+  .celebration-tag {
+    background: linear-gradient(90deg, #f0b429, #c17f3b, #f0b429);
+    color: #1a0a00;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    padding: 7px 24px;
+    border-radius: 50px;
+    margin-bottom: 10px;
+  }
+
+  /* Middle divider */
+  .mid-divider {
+    position: absolute;
+    top: 340px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 800px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+  .mid-line { flex: 1; height: 1px; background: linear-gradient(to right, transparent, #c9a96e, transparent); }
+  .mid-diamond {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+  }
+  .diamond-sm { width: 6px; height: 6px; background: #c9a96e; transform: rotate(45deg); }
+  .diamond-lg { width: 10px; height: 10px; background: #f0b429; transform: rotate(45deg); }
+
+  /* Offers section */
+  .offers-section {
+    position: absolute;
+    top: 370px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 980px;
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 20px;
+  }
+
+  .offer-card {
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(201, 169, 110, 0.35);
+    border-radius: 16px;
+    padding: 28px 20px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .offer-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, transparent, #c9a96e, transparent);
+  }
+
+  .offer-card.featured {
+    background: rgba(240, 180, 41, 0.08);
+    border-color: rgba(240, 180, 41, 0.5);
+    transform: scale(1.04);
+  }
+  .offer-card.featured::before {
+    background: linear-gradient(90deg, transparent, #f0b429, transparent);
+  }
+
+  .offer-emoji { font-size: 36px; margin-bottom: 10px; display: block; }
+  .offer-big { font-family: 'Playfair Display', serif; font-size: 42px; font-weight: 900; color: #f0b429; line-height: 1; margin-bottom: 4px; }
+  .offer-big-sm { font-size: 26px; }
+  .offer-label { font-size: 11px; font-weight: 700; color: rgba(255,255,255,0.8); letter-spacing: 1px; text-transform: uppercase; margin-bottom: 4px; }
+  .offer-sublabel { font-size: 10px; color: rgba(255,255,255,0.45); }
+
+  /* Menu items strip */
+  .menu-strip {
+    position: absolute;
+    bottom: 200px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 950px;
+    display: flex;
+    justify-content: center;
+    gap: 30px;
+    padding: 20px 30px;
+    background: rgba(255,255,255,0.03);
+    border-top: 1px solid rgba(201,169,110,0.2);
+    border-bottom: 1px solid rgba(201,169,110,0.2);
+  }
+  .menu-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+  }
+  .menu-item .mi-icon { font-size: 26px; }
+  .menu-item .mi-label { font-size: 10px; color: rgba(255,255,255,0.55); letter-spacing: 1px; text-transform: uppercase; font-weight: 600; }
+
+  /* Bottom CTA */
+  .bottom-cta {
+    position: absolute;
+    bottom: 50px;
+    left: 50%;
+    transform: translateX(-50%);
+    text-align: center;
+    width: 900px;
+  }
+  .cta-date { font-size: 15px; color: rgba(255,255,255,0.7); letter-spacing: 1px; margin-bottom: 10px; }
+  .cta-date strong { color: #f0b429; font-size: 17px; }
+  .cta-social { font-size: 13px; color: rgba(201,169,110,0.7); letter-spacing: 2px; }
+  .cta-social strong { color: #c9a96e; }
+
+  /* Decorative star clusters */
+  .stars {
+    position: absolute;
+    color: rgba(201,169,110,0.3);
+    font-size: 12px;
+  }
+  .stars-tl { top: 40px; left: 40px; }
+  .stars-tr { top: 40px; right: 40px; }
+  .stars-bl { bottom: 40px; left: 40px; }
+  .stars-br { bottom: 40px; right: 40px; }
+</style>
+</head>
+<body>
+<div class="canvas">
+  <div class="bg-texture"></div>
+  <div class="pattern"></div>
+  <div class="gold-border"></div>
+
+  <!-- Star clusters -->
+  <div class="stars stars-tl">✦ ✧ ✦</div>
+  <div class="stars stars-tr">✦ ✧ ✦</div>
+  <div class="stars stars-bl">✦ ✧ ✦</div>
+  <div class="stars stars-br">✦ ✧ ✦</div>
+
+  <!-- Top Section -->
+  <div class="top-section">
+    <div class="top-label"><span></span>Pune's Newest Café Destination<span></span></div>
+    <div class="main-headline">DUCK <span class="highlight">IN</span></div>
+    <div class="sub-brand">☕ Café ☕</div>
+    <div class="celebration-tag">🎉 Grand Opening Celebration 🎉</div>
+  </div>
+
+  <!-- Mid Divider -->
+  <div class="mid-divider">
+    <div class="mid-line"></div>
+    <div class="mid-diamond">
+      <div class="diamond-sm"></div>
+      <div class="diamond-lg"></div>
+      <div class="diamond-sm"></div>
+    </div>
+    <div style="font-size:11px; letter-spacing:3px; color:#c9a96e; white-space:nowrap;">OPENING DAY SPECIAL OFFERS</div>
+    <div class="mid-diamond">
+      <div class="diamond-sm"></div>
+      <div class="diamond-lg"></div>
+      <div class="diamond-sm"></div>
+    </div>
+    <div class="mid-line"></div>
+  </div>
+
+  <!-- Offers -->
+  <div class="offers-section">
+    <div class="offer-card">
+      <span class="offer-emoji">☕</span>
+      <div class="offer-big">50%</div>
+      <div class="offer-label">OFF All Beverages</div>
+      <div class="offer-sublabel">Opening Day Only</div>
+    </div>
+    <div class="offer-card featured">
+      <span class="offer-emoji">🎁</span>
+      <div class="offer-big offer-big-sm">BUY 1<br>GET 1</div>
+      <div class="offer-label">FREE Coffee</div>
+      <div class="offer-sublabel">Cappuccino • Latte • Cold Coffee</div>
+    </div>
+    <div class="offer-card">
+      <span class="offer-emoji">🍰</span>
+      <div class="offer-big offer-big-sm" style="font-size: 18px; padding: 8px 0;">FREE<br>DESSERT</div>
+      <div class="offer-label">Welcome Gift</div>
+      <div class="offer-sublabel">First 100 Guests Only</div>
+    </div>
+  </div>
+
+  <!-- Menu Strip -->
+  <div class="menu-strip">
+    <div class="menu-item"><span class="mi-icon">☕</span><span class="mi-label">Premium Coffee</span></div>
+    <div class="menu-item"><span class="mi-icon">🥐</span><span class="mi-label">Fresh Bakery</span></div>
+    <div class="menu-item"><span class="mi-icon">🍔</span><span class="mi-label">Gourmet Snacks</span></div>
+    <div class="menu-item"><span class="mi-icon">🍰</span><span class="mi-label">Signature Desserts</span></div>
+    <div class="menu-item"><span class="mi-icon">📶</span><span class="mi-label">Free Wi-Fi</span></div>
+  </div>
+
+  <!-- Bottom CTA -->
+  <div class="bottom-cta">
+    <div class="cta-date">📅 <strong>Sunday, 15th June 2026</strong> &nbsp;•&nbsp; 🕙 10:00 AM Onwards</div>
+    <div class="cta-date" style="font-size:12px; color: rgba(255,255,255,0.45); margin-bottom:8px;">📍 Riverside Plaza, FC Road, Shivajinagar, Pune – 411005</div>
+    <div class="cta-social">📸 Follow us <strong>@duckincafe</strong> &nbsp;•&nbsp; 🌐 www.duckincafe.com</div>
+  </div>
+</div>
+</body>
+</html>

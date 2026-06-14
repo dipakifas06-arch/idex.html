@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=1200">
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=Nunito:wght@300;400;600;700;900&family=Dancing+Script:wght@700&display=swap');
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    width: 1200px;
+    height: 628px;
+    overflow: hidden;
+    background: #0f0600;
+    font-family: 'Nunito', sans-serif;
+  }
+
+  .canvas {
+    width: 1200px;
+    height: 628px;
+    position: relative;
+    overflow: hidden;
+    background: linear-gradient(135deg, #0d0500 0%, #1e0b00 40%, #2a1100 70%, #0f0600 100%);
+  }
+
+  /* Background radial lights */
+  .r1 { position: absolute; top: -150px; left: -100px; width: 500px; height: 500px; background: radial-gradient(circle, rgba(193,127,59,0.3) 0%, transparent 65%); }
+  .r2 { position: absolute; top: -100px; right: -50px; width: 400px; height: 400px; background: radial-gradient(circle, rgba(240,180,41,0.15) 0%, transparent 65%); }
+  .r3 { position: absolute; bottom: -100px; left: 50%; transform: translateX(-50%); width: 500px; height: 300px; background: radial-gradient(ellipse, rgba(100,40,0,0.3) 0%, transparent 70%); }
+
+  /* Thin gold border */
+  .border { position: absolute; inset: 14px; border: 1px solid rgba(201,169,110,0.35); border-radius: 4px; pointer-events: none; }
+  .border::before { content: ''; position: absolute; inset: 6px; border: 1px solid rgba(201,169,110,0.12); border-radius: 2px; }
+
+  /* === THREE COLUMN LAYOUT === */
+  .layout {
+    position: absolute;
+    inset: 30px;
+    display: grid;
+    grid-template-columns: 1fr 1px 1.15fr 1px 1fr;
+    gap: 0;
+  }
+
+  .col-divider { background: rgba(201,169,110,0.2); margin: 20px 0; }
+
+  /* ---- LEFT COLUMN ---- */
+  .col-left {
+    padding: 20px 30px 20px 20px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+
+  .small-label {
+    font-size: 10px;
+    letter-spacing: 4px;
+    color: #c9a96e;
+    text-transform: uppercase;
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .small-label span { width: 20px; height: 1px; background: #c9a96e; }
+
+  .brand-big {
+    font-family: 'Playfair Display', serif;
+    font-weight: 900;
+    color: white;
+    font-size: 56px;
+    line-height: 0.9;
+    letter-spacing: -1px;
+    margin-bottom: 2px;
+  }
+  .brand-big .gold { color: #f0b429; }
+
+  .brand-cafe-script {
+    font-family: 'Dancing Script', cursive;
+    font-size: 38px;
+    color: #c9a96e;
+    margin-bottom: 16px;
+  }
+
+  .tagline-it {
+    font-family: 'Playfair Display', serif;
+    font-style: italic;
+    font-size: 14px;
+    color: rgba(255,255,255,0.55);
+    line-height: 1.5;
+    margin-bottom: 20px;
+    border-left: 2px solid #c9a96e;
+    padding-left: 12px;
+  }
+
+  .info-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .info-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    font-size: 12px;
+    color: rgba(255,255,255,0.6);
+    line-height: 1.5;
+  }
+  .info-row .icon { flex-shrink: 0; font-size: 14px; }
+  .info-row strong { color: rgba(255,255,255,0.85); font-size: 13px; }
+
+  /* ---- CENTER COLUMN ---- */
+  .col-center {
+    padding: 16px 28px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
+  .center-top {
+    text-align: center;
+  }
+
+  .event-title-badge {
+    display: inline-block;
+    background: linear-gradient(90deg, #f0b429, #c17f3b, #f0b429);
+    color: #1a0a00;
+    font-size: 10px;
+    font-weight: 900;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    padding: 6px 20px;
+    border-radius: 50px;
+    margin-bottom: 14px;
+  }
+
+  .opening-date-big {
+    font-family: 'Playfair Display', serif;
+    font-size: 20px;
+    font-weight: 700;
+    color: white;
+    margin-bottom: 4px;
+  }
+  .opening-date-big span { color: #f0b429; font-size: 24px; }
+
+  .time-txt { font-size: 12px; color: rgba(255,255,255,0.5); letter-spacing: 1px; margin-bottom: 16px; }
+
+  /* Center divider */
+  .center-divider {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 12px 0;
+  }
+  .cd-line { flex: 1; height: 1px; background: rgba(201,169,110,0.3); }
+  .cd-star { color: #c9a96e; font-size: 12px; }
+
+  /* Offers in center */
+  .offer-block {
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(201,169,110,0.3);
+    border-radius: 10px;
+    padding: 12px 16px;
+    text-align: center;
+    margin-bottom: 10px;
+    position: relative;
+    overflow: hidden;
+  }
+  .offer-block::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, #c9a96e, transparent);
+  }
+  .offer-block.hot { border-color: rgba(240,180,41,0.5); background: rgba(240,180,41,0.06); }
+  .offer-block.hot::before { background: linear-gradient(90deg, transparent, #f0b429, transparent); }
+
+  .ob-big { font-family: 'Playfair Display', serif; font-size: 30px; font-weight: 900; color: #f0b429; line-height: 1; }
+  .ob-label { font-size: 10px; font-weight: 700; color: rgba(255,255,255,0.7); letter-spacing: 1.5px; text-transform: uppercase; margin-top: 2px; }
+  .ob-sub { font-size: 9px; color: rgba(255,255,255,0.4); margin-top: 1px; }
+
+  /* Events center bottom */
+  .events-mini {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .em-item {
+    background: rgba(255,255,255,0.03);
+    border: 1px solid rgba(201,169,110,0.15);
+    border-radius: 8px;
+    padding: 10px 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 11px;
+    color: rgba(255,255,255,0.65);
+  }
+  .em-icon { font-size: 18px; }
+
+  /* ---- RIGHT COLUMN ---- */
+  .col-right {
+    padding: 20px 20px 20px 30px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 12px;
+  }
+
+  .right-headline {
+    font-size: 10px;
+    letter-spacing: 4px;
+    color: #c9a96e;
+    text-transform: uppercase;
+    margin-bottom: 4px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .right-headline span { width: 20px; height: 1px; background: #c9a96e; }
+
+  .menu-cards {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-bottom: 4px;
+  }
+  .menu-card {
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(201,169,110,0.2);
+    border-radius: 10px;
+    padding: 14px 12px;
+    text-align: center;
+  }
+  .mc-icon { font-size: 28px; margin-bottom: 6px; }
+  .mc-name { font-size: 11px; font-weight: 700; color: rgba(255,255,255,0.75); }
+  .mc-desc { font-size: 9px; color: rgba(255,255,255,0.4); margin-top: 2px; }
+
+  /* Social & contact */
+  .contact-box {
+    background: rgba(201,169,110,0.06);
+    border: 1px solid rgba(201,169,110,0.25);
+    border-radius: 10px;
+    padding: 14px 16px;
+  }
+  .contact-row { display: flex; align-items: center; gap: 10px; font-size: 11px; color: rgba(255,255,255,0.6); margin-bottom: 6px; }
+  .contact-row:last-child { margin-bottom: 0; }
+  .contact-row .ci { font-size: 14px; }
+  .contact-row strong { color: #c9a96e; }
+
+  /* Bottom bar */
+  .bottom-bar {
+    position: absolute;
+    bottom: 16px;
+    left: 30px; right: 30px;
+    text-align: center;
+    font-size: 10px;
+    letter-spacing: 3px;
+    color: rgba(201,169,110,0.4);
+    text-transform: uppercase;
+    border-top: 1px solid rgba(201,169,110,0.1);
+    padding-top: 10px;
+  }
+</style>
+</head>
+<body>
+<div class="canvas">
+  <div class="r1"></div>
+  <div class="r2"></div>
+  <div class="r3"></div>
+  <div class="border"></div>
+
+  <div class="layout">
+    <!-- LEFT COLUMN -->
+    <div class="col-left">
+      <div class="small-label"><span></span>Pune's Newest Destination</div>
+      <div class="brand-big">DUCK <span class="gold">IN</span></div>
+      <div class="brand-cafe-script">☕ Café 🦆</div>
+
+      <div class="tagline-it">"Where Every Cup Tells a Story"<br>Warm ambiance · Great conversations · Fresh flavors</div>
+
+      <div class="info-grid">
+        <div class="info-row">
+          <span class="icon">📅</span>
+          <div><strong>Sunday, 15th June 2026</strong><br>10:00 AM Onwards</div>
+        </div>
+        <div class="info-row">
+          <span class="icon">📍</span>
+          <div><strong>Riverside Plaza</strong>, FC Road,<br>Shivajinagar, Pune – 411005</div>
+        </div>
+        <div class="info-row">
+          <span class="icon">📞</span>
+          <div><strong>+91 98765 43210</strong></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-divider"></div>
+
+    <!-- CENTER COLUMN -->
+    <div class="col-center">
+      <div class="center-top">
+        <div class="event-title-badge">🎉 Grand Opening Celebration 🎉</div>
+
+        <div class="opening-date-big">Sunday, <span>15</span> June 2026</div>
+        <div class="time-txt">🕙 10:00 AM Onwards</div>
+      </div>
+
+      <div>
+        <div class="offer-block hot">
+          <div class="ob-big">FLAT 50% OFF</div>
+          <div class="ob-label">On All Beverages</div>
+          <div class="ob-sub">Opening Day Only</div>
+        </div>
+        <div class="offer-block">
+          <div class="ob-big" style="font-size: 22px;">BUY 1 GET 1 FREE ☕</div>
+          <div class="ob-label">Cappuccino · Latte · Cold Coffee</div>
+        </div>
+        <div class="offer-block">
+          <div class="ob-big" style="font-size: 20px;">FREE WELCOME DESSERT 🍰</div>
+          <div class="ob-label">For the First 100 Guests</div>
+        </div>
+      </div>
+
+      <div>
+        <div class="center-divider"><div class="cd-line"></div><span class="cd-star">✦</span><div style="font-size:9px; letter-spacing:3px; color:#c9a96e; white-space:nowrap;">EVENT HIGHLIGHTS</div><span class="cd-star">✦</span><div class="cd-line"></div></div>
+        <div class="events-mini">
+          <div class="em-item"><span class="em-icon">✨</span> Ribbon Cutting</div>
+          <div class="em-item"><span class="em-icon">🎵</span> Live Music</div>
+          <div class="em-item"><span class="em-icon">📸</span> Photo Corner</div>
+          <div class="em-item"><span class="em-icon">🎁</span> Lucky Draw</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-divider"></div>
+
+    <!-- RIGHT COLUMN -->
+    <div class="col-right">
+      <div class="right-headline"><span></span>Our Menu</div>
+      <div class="menu-cards">
+        <div class="menu-card">
+          <div class="mc-icon">☕</div>
+          <div class="mc-name">Premium Coffee</div>
+          <div class="mc-desc">Handcrafted brews</div>
+        </div>
+        <div class="menu-card">
+          <div class="mc-icon">🥐</div>
+          <div class="mc-name">Fresh Bakery</div>
+          <div class="mc-desc">Daily fresh bakes</div>
+        </div>
+        <div class="menu-card">
+          <div class="mc-icon">🍔</div>
+          <div class="mc-name">Gourmet Snacks</div>
+          <div class="mc-desc">Chef specials</div>
+        </div>
+        <div class="menu-card">
+          <div class="mc-icon">🍰</div>
+          <div class="mc-name">Signature Desserts</div>
+          <div class="mc-desc">Sweet indulgence</div>
+        </div>
+      </div>
+
+      <div class="contact-box">
+        <div class="contact-row"><span class="ci">📞</span><div><strong>+91 98765 43210</strong></div></div>
+        <div class="contact-row"><span class="ci">📸</span><div>Follow <strong>@duckincafe</strong></div></div>
+        <div class="contact-row"><span class="ci">🌐</span><div><strong>www.duckincafe.com</strong></div></div>
+        <div class="contact-row"><span class="ci">📶</span><div>Free Wi-Fi &amp; Cozy Seating</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="bottom-bar">
+    Grand Opening &nbsp;✦&nbsp; Limited Time Offers &nbsp;✦&nbsp; Everyone Welcome &nbsp;✦&nbsp; Join Us &amp; Celebrate Something Brew-tiful! ☕🦆
+  </div>
+</div>
+</body>
+</html>

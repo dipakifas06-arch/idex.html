@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=1200">
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=Lato:wght@300;400;700&family=Dancing+Script:wght@700&display=swap');
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    width: 1200px;
+    height: 630px;
+    overflow: hidden;
+    font-family: 'Lato', sans-serif;
+    background: #1a0a00;
+  }
+
+  .canvas {
+    width: 1200px;
+    height: 630px;
+    position: relative;
+    background: linear-gradient(135deg, #1a0a00 0%, #2d1200 30%, #3d1f00 60%, #1a0a00 100%);
+    overflow: hidden;
+  }
+
+  /* Atmospheric bokeh circles */
+  .bokeh {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(60px);
+    opacity: 0.15;
+  }
+  .b1 { width: 400px; height: 400px; background: #c17f3b; top: -100px; left: -100px; }
+  .b2 { width: 300px; height: 300px; background: #f0c060; top: 200px; right: -50px; opacity: 0.1; }
+  .b3 { width: 250px; height: 250px; background: #8b4513; bottom: -80px; left: 300px; }
+  .b4 { width: 200px; height: 200px; background: #d4a017; top: 100px; left: 500px; opacity: 0.08; }
+
+  /* Steam lines */
+  .steam-container {
+    position: absolute;
+    right: 80px;
+    top: 20px;
+    opacity: 0.3;
+  }
+  .steam-line {
+    width: 3px;
+    background: linear-gradient(to top, transparent, #c9a96e, transparent);
+    border-radius: 4px;
+    display: inline-block;
+    margin: 0 8px;
+    vertical-align: bottom;
+  }
+
+  /* Gold decorative border */
+  .border-frame {
+    position: absolute;
+    inset: 18px;
+    border: 1px solid rgba(193, 127, 59, 0.4);
+    border-radius: 4px;
+    pointer-events: none;
+  }
+  .border-frame::before {
+    content: '';
+    position: absolute;
+    inset: 6px;
+    border: 1px solid rgba(193, 127, 59, 0.2);
+    border-radius: 2px;
+  }
+
+  /* Corner ornaments */
+  .corner {
+    position: absolute;
+    width: 40px;
+    height: 40px;
+  }
+  .corner svg { width: 100%; height: 100%; }
+  .c-tl { top: 10px; left: 10px; }
+  .c-tr { top: 10px; right: 10px; transform: scaleX(-1); }
+  .c-bl { bottom: 10px; left: 10px; transform: scaleY(-1); }
+  .c-br { bottom: 10px; right: 10px; transform: scale(-1); }
+
+  /* Left panel */
+  .left-panel {
+    position: absolute;
+    left: 60px;
+    top: 0;
+    width: 560px;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 40px 0;
+  }
+
+  .eyebrow {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 12px;
+  }
+  .eyebrow-line { width: 40px; height: 1px; background: #c9a96e; }
+  .eyebrow-text {
+    font-family: 'Lato', sans-serif;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 4px;
+    color: #c9a96e;
+    text-transform: uppercase;
+  }
+
+  .duck-name {
+    font-family: 'Playfair Display', serif;
+    font-size: 72px;
+    font-weight: 900;
+    color: #fff;
+    line-height: 0.95;
+    letter-spacing: -1px;
+    margin-bottom: 4px;
+  }
+  .duck-name span {
+    color: #f0b429;
+  }
+
+  .cafe-word {
+    font-family: 'Dancing Script', cursive;
+    font-size: 58px;
+    color: #c9a96e;
+    line-height: 1;
+    margin-bottom: 20px;
+  }
+
+  .divider {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+  .divider-line { flex: 1; height: 1px; background: linear-gradient(to right, #c9a96e, transparent); }
+  .divider-diamond {
+    width: 8px; height: 8px;
+    background: #c9a96e;
+    transform: rotate(45deg);
+  }
+  .divider-text {
+    font-size: 10px;
+    letter-spacing: 3px;
+    color: #c9a96e;
+    text-transform: uppercase;
+  }
+
+  .tagline {
+    font-family: 'Playfair Display', serif;
+    font-style: italic;
+    font-size: 18px;
+    color: rgba(255,255,255,0.7);
+    margin-bottom: 30px;
+    line-height: 1.5;
+  }
+
+  /* Offers */
+  .offers-row {
+    display: flex;
+    gap: 14px;
+    margin-bottom: 28px;
+  }
+  .offer-pill {
+    background: rgba(193, 127, 59, 0.15);
+    border: 1px solid rgba(193, 127, 59, 0.5);
+    border-radius: 50px;
+    padding: 8px 18px;
+  }
+  .offer-pill .pct { font-size: 22px; font-weight: 900; color: #f0b429; line-height: 1; }
+  .offer-pill .txt { font-size: 9px; letter-spacing: 2px; color: rgba(255,255,255,0.7); text-transform: uppercase; }
+  .offer-pill-alt {
+    background: rgba(240, 180, 41, 0.1);
+    border: 1px solid rgba(240, 180, 41, 0.4);
+    border-radius: 50px;
+    padding: 8px 18px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+  .offer-pill-alt .top { font-size: 13px; font-weight: 700; color: #f0b429; }
+  .offer-pill-alt .bot { font-size: 9px; color: rgba(255,255,255,0.6); letter-spacing: 1px; }
+
+  /* Date badge */
+  .date-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 14px;
+    background: rgba(255,255,255,0.05);
+    border-left: 3px solid #c9a96e;
+    padding: 10px 18px;
+    border-radius: 0 4px 4px 0;
+    margin-bottom: 20px;
+  }
+  .date-icon { font-size: 20px; }
+  .date-text { font-size: 13px; color: rgba(255,255,255,0.85); letter-spacing: 0.5px; }
+  .date-text strong { color: #f0b429; font-size: 15px; }
+
+  /* Address */
+  .address-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .pin-icon { color: #c9a96e; font-size: 14px; }
+  .address-text { font-size: 12px; color: rgba(255,255,255,0.55); letter-spacing: 0.3px; }
+
+  /* Right panel - visual */
+  .right-panel {
+    position: absolute;
+    right: 0;
+    top: 0;
+    width: 540px;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  /* Coffee cup illustration */
+  .cup-scene {
+    position: relative;
+    width: 280px;
+    height: 380px;
+  }
+
+  /* Grand opening badge */
+  .go-badge {
+    position: absolute;
+    top: 30px;
+    right: 90px;
+    width: 120px;
+    height: 120px;
+    background: linear-gradient(135deg, #f0b429, #c17f3b);
+    border-radius: 50%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 0 40px rgba(240, 180, 41, 0.4);
+    transform: rotate(12deg);
+    z-index: 10;
+  }
+  .go-badge .go1 { font-size: 9px; font-weight: 700; letter-spacing: 2px; color: #1a0a00; text-transform: uppercase; }
+  .go-badge .go2 { font-size: 22px; font-weight: 900; color: #1a0a00; font-family: 'Playfair Display', serif; line-height: 1; }
+  .go-badge .go3 { font-size: 9px; font-weight: 700; letter-spacing: 2px; color: #1a0a00; }
+
+  /* Social icons row */
+  .social-row {
+    position: absolute;
+    bottom: 30px;
+    right: 60px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+  .social-handle { font-size: 12px; color: rgba(255,255,255,0.5); letter-spacing: 1px; }
+  .social-handle span { color: #c9a96e; }
+
+  /* Coffee icons row */
+  .menu-icons {
+    display: flex;
+    gap: 20px;
+    margin-bottom: 24px;
+    flex-wrap: wrap;
+  }
+  .menu-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .menu-item .icon { font-size: 16px; }
+  .menu-item .label { font-size: 11px; color: rgba(255,255,255,0.55); letter-spacing: 0.5px; }
+
+</style>
+</head>
+<body>
+<div class="canvas">
+  <!-- Bokeh atmosphere -->
+  <div class="bokeh b1"></div>
+  <div class="bokeh b2"></div>
+  <div class="bokeh b3"></div>
+  <div class="bokeh b4"></div>
+
+  <!-- Decorative border -->
+  <div class="border-frame"></div>
+
+  <!-- Corner ornaments -->
+  <div class="corner c-tl">
+    <svg viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M2 38 L2 2 L38 2" stroke="#c9a96e" stroke-width="1.5" fill="none"/>
+      <path d="M2 20 L10 20 M20 2 L20 10" stroke="#c9a96e" stroke-width="1" fill="none"/>
+      <circle cx="2" cy="2" r="2" fill="#c9a96e"/>
+    </svg>
+  </div>
+  <div class="corner c-tr">
+    <svg viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M2 38 L2 2 L38 2" stroke="#c9a96e" stroke-width="1.5" fill="none"/>
+      <path d="M2 20 L10 20 M20 2 L20 10" stroke="#c9a96e" stroke-width="1" fill="none"/>
+      <circle cx="2" cy="2" r="2" fill="#c9a96e"/>
+    </svg>
+  </div>
+  <div class="corner c-bl">
+    <svg viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M2 38 L2 2 L38 2" stroke="#c9a96e" stroke-width="1.5" fill="none"/>
+      <path d="M2 20 L10 20 M20 2 L20 10" stroke="#c9a96e" stroke-width="1" fill="none"/>
+      <circle cx="2" cy="2" r="2" fill="#c9a96e"/>
+    </svg>
+  </div>
+  <div class="corner c-br">
+    <svg viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M2 38 L2 2 L38 2" stroke="#c9a96e" stroke-width="1.5" fill="none"/>
+      <path d="M2 20 L10 20 M20 2 L20 10" stroke="#c9a96e" stroke-width="1" fill="none"/>
+      <circle cx="2" cy="2" r="2" fill="#c9a96e"/>
+    </svg>
+  </div>
+
+  <!-- LEFT CONTENT -->
+  <div class="left-panel">
+    <div class="eyebrow">
+      <div class="eyebrow-line"></div>
+      <div class="eyebrow-text">Pune's Newest Destination</div>
+      <div class="eyebrow-line"></div>
+    </div>
+
+    <div class="duck-name">DUCK <span>IN</span></div>
+    <div class="cafe-word">Café ☕</div>
+
+    <div class="divider">
+      <div class="divider-line"></div>
+      <div class="divider-diamond"></div>
+      <div class="divider-text">Grand Opening</div>
+      <div class="divider-diamond"></div>
+      <div class="divider-line" style="background: linear-gradient(to left, #c9a96e, transparent);"></div>
+    </div>
+
+    <p class="tagline">"Where Every Cup Tells a Story"</p>
+
+    <div class="menu-icons">
+      <div class="menu-item"><span class="icon">☕</span><span class="label">Premium Coffee</span></div>
+      <div class="menu-item"><span class="icon">🥐</span><span class="label">Fresh Bakery</span></div>
+      <div class="menu-item"><span class="icon">🍰</span><span class="label">Desserts</span></div>
+      <div class="menu-item"><span class="icon">📶</span><span class="label">Free Wi-Fi</span></div>
+    </div>
+
+    <div class="offers-row">
+      <div class="offer-pill">
+        <div class="pct">50% OFF</div>
+        <div class="txt">All Beverages</div>
+      </div>
+      <div class="offer-pill-alt">
+        <div class="top">BUY 1 GET 1</div>
+        <div class="bot">On Coffee Drinks</div>
+      </div>
+      <div class="offer-pill-alt" style="border-color: rgba(193,127,59,0.5); background: rgba(193,127,59,0.1);">
+        <div class="top" style="font-size:11px;">FREE DESSERT</div>
+        <div class="bot">First 100 Guests</div>
+      </div>
+    </div>
+
+    <div class="date-badge">
+      <span class="date-icon">📅</span>
+      <div class="date-text"><strong>Sunday, 15th June 2026</strong> &nbsp;·&nbsp; 10:00 AM Onwards</div>
+    </div>
+
+    <div class="address-row">
+      <span class="pin-icon">📍</span>
+      <span class="address-text">Riverside Plaza, FC Road, Shivajinagar, Pune – 411005 &nbsp;|&nbsp; 📞 +91 98765 43210</span>
+    </div>
+  </div>
+
+  <!-- RIGHT VISUAL PANEL -->
+  <div class="right-panel">
+    <!-- Big coffee cup SVG illustration -->
+    <svg width="340" height="480" viewBox="0 0 340 480" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <!-- Glow behind cup -->
+      <ellipse cx="170" cy="380" rx="130" ry="30" fill="#c17f3b" opacity="0.25" filter="url(#glow)"/>
+      <defs>
+        <filter id="glow"><feGaussianBlur stdDeviation="15" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+        <linearGradient id="cupGrad" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#4a2200"/>
+          <stop offset="50%" stop-color="#6b3300"/>
+          <stop offset="100%" stop-color="#3d1a00"/>
+        </linearGradient>
+        <linearGradient id="coffeeGrad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#3d2200"/>
+          <stop offset="100%" stop-color="#1a0d00"/>
+        </linearGradient>
+        <linearGradient id="saucerGrad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#5a2e00"/>
+          <stop offset="100%" stop-color="#3d1a00"/>
+        </linearGradient>
+        <linearGradient id="foamGrad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#e8c89a"/>
+          <stop offset="100%" stop-color="#c9a96e"/>
+        </linearGradient>
+      </defs>
+
+      <!-- Saucer -->
+      <ellipse cx="170" cy="390" rx="120" ry="18" fill="url(#saucerGrad)" stroke="#c9a96e" stroke-width="1.5"/>
+      <ellipse cx="170" cy="388" rx="100" ry="12" fill="none" stroke="rgba(201,169,110,0.3)" stroke-width="1"/>
+
+      <!-- Cup body -->
+      <path d="M95 220 Q90 390 170 390 Q250 390 245 220 Z" fill="url(#cupGrad)"/>
+      <!-- Cup highlight -->
+      <path d="M100 240 Q98 370 130 380" stroke="rgba(255,255,255,0.08)" stroke-width="8" fill="none" stroke-linecap="round"/>
+
+      <!-- Gold rim line -->
+      <ellipse cx="170" cy="222" rx="75" ry="12" fill="#6b3300" stroke="#c9a96e" stroke-width="2"/>
+
+      <!-- Handle -->
+      <path d="M245 270 Q290 270 290 310 Q290 350 245 350" stroke="#c9a96e" stroke-width="8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M245 278 Q282 278 282 310 Q282 342 245 342" stroke="#6b3300" stroke-width="4" fill="none" stroke-linecap="round"/>
+
+      <!-- Coffee surface (inside cup) -->
+      <ellipse cx="170" cy="235" rx="68" ry="10" fill="url(#coffeeGrad)"/>
+
+      <!-- Latte art -->
+      <ellipse cx="170" cy="232" rx="55" ry="7" fill="#c9a96e" opacity="0.6"/>
+      <path d="M140 232 Q155 225 170 232 Q185 239 200 232" stroke="#8b5e2e" stroke-width="2" fill="none"/>
+      <path d="M150 235 Q160 229 170 235 Q180 241 190 235" stroke="#8b5e2e" stroke-width="1.5" fill="none"/>
+      <circle cx="170" cy="232" r="3" fill="#8b5e2e" opacity="0.5"/>
+
+      <!-- Duck on cup -->
+      <g transform="translate(130, 155)">
+        <!-- Duck body -->
+        <ellipse cx="40" cy="42" rx="28" ry="20" fill="#f0c030"/>
+        <!-- Duck head -->
+        <circle cx="58" cy="28" r="16" fill="#f0c030"/>
+        <!-- Duck eye -->
+        <circle cx="63" cy="24" r="3" fill="#1a0a00"/>
+        <circle cx="64" cy="23" r="1" fill="white"/>
+        <!-- Duck bill -->
+        <path d="M72 28 L82 25 L82 31 Z" fill="#e88a10"/>
+        <!-- Duck wing -->
+        <path d="M20 38 Q30 28 50 35" stroke="#d4a010" stroke-width="3" fill="none" stroke-linecap="round"/>
+        <!-- Coffee cup in wing -->
+        <rect x="48" y="35" width="14" height="16" rx="2" fill="#6b3300" stroke="#c9a96e" stroke-width="1"/>
+        <ellipse cx="55" cy="35" rx="7" ry="2.5" fill="#c9a96e"/>
+        <!-- Steam from duck's cup -->
+        <path d="M51 30 Q49 22 53 18" stroke="rgba(255,255,255,0.5)" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+        <path d="M56 29 Q54 21 58 16" stroke="rgba(255,255,255,0.4)" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+      </g>
+
+      <!-- Steam from main cup -->
+      <path d="M148 208 Q143 190 148 175 Q153 160 148 145" stroke="rgba(201,169,110,0.6)" stroke-width="3" fill="none" stroke-linecap="round"/>
+      <path d="M168 205 Q163 187 168 172 Q173 157 168 140" stroke="rgba(201,169,110,0.5)" stroke-width="3" fill="none" stroke-linecap="round"/>
+      <path d="M188 208 Q193 190 188 175 Q183 160 188 145" stroke="rgba(201,169,110,0.4)" stroke-width="3" fill="none" stroke-linecap="round"/>
+
+      <!-- Cup branding -->
+      <text x="170" y="315" text-anchor="middle" font-family="'Playfair Display', serif" font-size="14" fill="#c9a96e" opacity="0.8">Duck In</text>
+      <text x="170" y="332" text-anchor="middle" font-family="'Lato', sans-serif" font-size="10" fill="rgba(201,169,110,0.5)" letter-spacing="3">CAFÉ</text>
+    </svg>
+
+    <!-- Grand Opening Badge -->
+    <div class="go-badge">
+      <div class="go1">Grand</div>
+      <div class="go2">Opening</div>
+      <div class="go3">🦆 June 15</div>
+    </div>
+  </div>
+
+  <!-- Social handle bottom -->
+  <div class="social-row">
+    <span class="social-handle">📸 <span>@duckincafe</span></span>
+    <span style="color: rgba(201,169,110,0.3);">|</span>
+    <span class="social-handle">🌐 <span>www.duckincafe.com</span></span>
+  </div>
+</div>
+</body>
+</html>
